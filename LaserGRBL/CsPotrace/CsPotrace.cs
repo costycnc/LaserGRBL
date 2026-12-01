@@ -1754,9 +1754,7 @@ namespace CsPotrace
 			Clear();
 			ConvertBitmap(Bitmap);
 			bmToPathlist();
-			DebugHTML(pathlist);   // <-- Mostra tutti i path grezzi con i punti di entrata
-			// CostyMergePaths();  // <-- Commentato per ora, lo sblocchiamo dopo
-
+            CostyExtract();
 			for (int i = 0; i < pathlist.Count; i++)
 			{
 				calcSums(pathlist[i]);
