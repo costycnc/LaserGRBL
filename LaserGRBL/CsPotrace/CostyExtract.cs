@@ -7,11 +7,9 @@ namespace CsPotrace
     {
         static void CostyMergePaths()
         {
-            // Se c'e' 0 o 1 contorno, non serve unire nulla
             if (pathlist == null || pathlist.Count <= 1)
                 return;
 
-            // 1. Copia tutti i contorni grezzi in pixel (pathlist[i].pt) in costyx
             List<List<Point>> costyx = new List<List<Point>>();
             for (int i = 0; i < pathlist.Count; i++)
             {
@@ -24,7 +22,6 @@ namespace CsPotrace
             if (costyx.Count <= 1)
                 return;
 
-            // 2. Algoritmo extract.js: parte da (0, 0) e collega tutti i contorni in pathx
             List<Point> pathx = new List<Point> { new Point(0, 0) };
 
             while (costyx.Count > 0)
@@ -34,21 +31,22 @@ namespace CsPotrace
                 int pat1 = 0;
                 int pos1 = 0;
 
-                for (int i = 0; i < pathx.Count; i += 10)
+                // Passo dinamico identico al tuo JS: max(10, pathx.Count / 100)
+                int pstep = Math.Max(10, pathx.Count / 100);
+
+                for (int i = 0; i < pathx.Count; i += pstep)
                 {
                     int x = pathx[i].x;
                     int y = pathx[i].y;
 
                     for (int m = 0; m < costyx.Count; m++)
                     {
-                        for (int n = 0; n < costyx[m].Count; n++)
+                        List<Point> path = costyx[m];
+                        for (int n = 0; n < path.Count; n++)
                         {
-                            int x1 = costyx[m][n].x;
-                            int y1 = costyx[m][n].y;
-
-                            double dx = x - x1;
-                            double dy = y - y1;
-                            double currDiff = dx * dx + dy * dy;
+                            int x2 = x - path[n].x;
+                            int y2 = y - path[n].y;
+                            double currDiff = (double)x2 * x2 + (double)y2 * y2;
 
                             if (currDiff < minDiff)
                             {
@@ -58,25 +56,23 @@ namespace CsPotrace
                                 pos1 = n;
                             }
                         }
+                        if (minDiff == 0) break;
                     }
+                    if (minDiff == 0) break;
                 }
 
-                // Estrae il contorno trovato (splice)
                 List<Point> p = costyx[pat1];
                 costyx.RemoveAt(pat1);
 
-                // Ruota i punti partendo da pos1
                 List<Point> rotated = new List<Point>();
                 rotated.AddRange(p.GetRange(pos1, p.Count - pos1));
                 rotated.AddRange(p.GetRange(0, pos1));
 
-                // Chiude il contorno su se stesso
                 if (rotated.Count > 0)
                 {
-                    rotated.Add(rotated[0]);
+                    rotated.Add(rotated);
                 }
 
-                // Inserisce il contorno ruotato dentro pathx nel punto pos0
                 List<Point> newPathx = new List<Point>();
                 newPathx.AddRange(pathx.GetRange(0, pos0));
                 newPathx.AddRange(rotated);
@@ -87,7 +83,6 @@ namespace CsPotrace
                 pathx = newPathx;
             }
 
-            // 3. Sostituisce tutti i contorni con UN SOLO Path continuo per Potrace
             Path unico = new Path();
             unico.pt = pathx;
             unico.len = pathx.Count;
@@ -98,4 +93,3 @@ namespace CsPotrace
         }
     }
 }
-
