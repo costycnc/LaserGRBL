@@ -1752,10 +1752,11 @@ namespace CsPotrace
 		public static List<List<Curve>> PotraceTrace(Bitmap Bitmap)
 		{
 			Clear();
-
 			ConvertBitmap(Bitmap);
 			bmToPathlist();
-			CostyMergePaths(); // <-- UNICA RIGA AGGIUNTA!
+			DebugHTML(pathlist);   // <-- Mostra tutti i path grezzi con i punti di entrata
+			// CostyMergePaths();  // <-- Commentato per ora, lo sblocchiamo dopo
+
 			for (int i = 0; i < pathlist.Count; i++)
 			{
 				calcSums(pathlist[i]);
