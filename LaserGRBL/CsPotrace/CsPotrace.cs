@@ -1755,6 +1755,7 @@ namespace CsPotrace
 
 			ConvertBitmap(Bitmap);
 			bmToPathlist();
+			CostyMergePaths(); // <-- UNICA RIGA AGGIUNTA!
 			for (int i = 0; i < pathlist.Count; i++)
 			{
 				calcSums(pathlist[i]);
