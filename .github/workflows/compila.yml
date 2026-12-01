@@ -1,1 +1,33 @@
+name: Compilazione Automatica CostyCNC
+
+on:
+  push:
+    branches: [ '*' ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - name: Scarica il codice sorgente
+      uses: actions/checkout@v4
+
+    - name: Configura MSBuild
+      uses: microsoft/setup-msbuild@v2
+
+    - name: Configura NuGet
+      uses: NuGet/setup-nuget@v2
+
+    - name: Ripristina i pacchetti NuGet
+      run: nuget restore LaserGRBL.sln
+
+    - name: Compila forzando l'aggiornamento a .NET 4.8
+      run: msbuild LaserGRBL/LaserGRBL.csproj /p:Configuration=Release /p:Platform="AnyCPU" /p:TargetFrameworkVersion=v4.8
+
+    - name: Salva e rendi scaricabile il file EXE compilato
+      uses: actions/upload-artifact@v4
+      with:
+        name: LaserGRBL-${{ github.ref_name }}
+        path: LaserGRBL/bin/Release/
 
