@@ -70,7 +70,8 @@ namespace CsPotrace
 
                 if (rotated.Count > 0)
                 {
-                    rotated.Add(rotated);
+                   rotated.Add(rotated[0]);
+
                 }
 
                 List<Point> newPathx = new List<Point>();
